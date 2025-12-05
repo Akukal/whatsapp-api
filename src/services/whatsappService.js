@@ -16,6 +16,7 @@ const fsp = fs.promises;
 
 let socket;
 let initPromise;
+let streamRestartTimer;
 
 const connectionState = {
   status: 'idle',
@@ -41,9 +42,10 @@ const handleConnectionUpdate = async (update) => {
   const { connection, lastDisconnect, qr } = update;
 
   if (qr) {
-    qrStore.set(qr);
+    const qrString = typeof qr === 'string' ? qr : qr?.code;
+    qrStore.set(qrString);
     console.log('New QR generated. Retrieve it via GET /api/session/qr or check the console below.');
-    qrcode.generate(qr, { small: true });
+    qrcode.generate(qrString, { small: true });
   }
 
   if (connection === 'connecting') {
@@ -62,16 +64,30 @@ const handleConnectionUpdate = async (update) => {
   if (connection === 'close') {
     connectionState.status = 'disconnected';
     connectionState.ready = false;
-    connectionState.lastDisconnectReason = lastDisconnect?.error?.message || 'unknown';
+    const errorMessage = lastDisconnect?.error?.message || 'unknown';
+    const isStreamError = /Stream Errored/i.test(errorMessage);
+    connectionState.lastDisconnectReason = errorMessage;
+
+    socket = null;
+    connectionState.lastConnectedAt = null;
+
+    if (isStreamError) {
+      console.warn('Stream errored. Restarting WhatsApp socket...');
+      qrStore.clear();
+      if (!streamRestartTimer) {
+        streamRestartTimer = setTimeout(() => {
+          streamRestartTimer = null;
+          initWhatsAppClient().catch((err) => console.error('Stream error restart failed', err));
+        }, 1500);
+      }
+      return;
+    }
 
     const shouldReconnect =
       (lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.statusCode) !== DisconnectReason.loggedOut;
 
-    socket = null;
-
     await clearSessionFolder();
     qrStore.clear();
-    connectionState.lastConnectedAt = null;
 
     if (shouldReconnect) {
       console.log('Connection closed. Attempting to reconnect...');
