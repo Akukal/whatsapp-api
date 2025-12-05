@@ -3,11 +3,18 @@ let qrPayload = null;
 const set = (code) => {
   qrPayload = {
     code,
+    dataUrl: null,
     generatedAt: new Date().toISOString(),
   };
 };
 
 const get = () => qrPayload;
+
+const updateDataUrl = (dataUrl) => {
+  if (qrPayload) {
+    qrPayload.dataUrl = dataUrl;
+  }
+};
 
 const clear = () => {
   qrPayload = null;
@@ -21,4 +28,4 @@ const meta = () =>
       }
     : { available: false };
 
-module.exports = { set, get, clear, meta };
+module.exports = { set, get, clear, meta, updateDataUrl };

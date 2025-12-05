@@ -1,6 +1,7 @@
 const QRCode = require('qrcode');
 const asyncHandler = require('../middleware/asyncHandler');
 const whatsappService = require('../services/whatsappService');
+const qrStore = require('../utils/qrStore');
 
 exports.getStatus = (_req, res) => {
   res.json(whatsappService.getConnectionState());
@@ -21,7 +22,13 @@ exports.getQrCode = asyncHandler(async (_req, res) => {
     },
   });
 
-  res.json({ ...qr, dataUrl });
+  qrStore.updateDataUrl(dataUrl);
+
+  res.json({
+    code: qr.code,
+    dataUrl,
+    generatedAt: qr.generatedAt,
+  });
 });
 
 exports.resetSession = asyncHandler(async (_req, res) => {
