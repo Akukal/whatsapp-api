@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WhatsApp Control Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Chivo:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Baileys • WhatsApp API</p>
+          <h1>Kontrol WhatsApp dari Browser</h1>
+          <p class="lead">
+            Pantau status koneksi, ambil QR pairing terbaru, dan kirim pesan teks langsung lewat API yang sama dari Postman.
+          </p>
+        </div>
+        <div class="hero-meta">
+          <span id="runtime-status" class="badge badge-idle">Idle</span>
+          <button id="refresh-status" class="ghost-btn" type="button">Refresh Status</button>
+        </div>
+      </header>
+
+      <main class="dashboard-grid">
+        <section class="card status-card">
+          <div class="card-head">
+            <h2>Status Koneksi</h2>
+            <span class="pill" id="qr-pill">QR tidak tersedia</span>
+          </div>
+          <dl class="status-list">
+            <div>
+              <dt>Terakhir terkoneksi</dt>
+              <dd id="last-connected">—</dd>
+            </div>
+            <div>
+              <dt>Alasan disconnect</dt>
+              <dd id="last-reason">—</dd>
+            </div>
+            <div>
+              <dt>QR terbaru</dt>
+              <dd id="qr-meta">Tidak ada</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card qr-card">
+          <div class="card-head">
+            <div>
+              <h2>Scan QR</h2>
+              <p>Gunakan WhatsApp &gt; Linked Devices untuk memindai kode ini.</p>
+            </div>
+            <div class="qr-actions">
+              <button id="grab-qr" type="button">Ambil QR</button>
+              <button id="reset-session" class="ghost-btn" type="button">Reset Sesi</button>
+            </div>
+          </div>
+          <div class="qr-stage">
+            <canvas id="qr-canvas" aria-label="QR Code"></canvas>
+            <p id="qr-hint">Belum ada QR. Tekan "Ambil QR" setelah server siap.</p>
+          </div>
+        </section>
+
+        <section class="card send-card">
+          <div class="card-head">
+            <h2>Kirim Pesan</h2>
+            <p>Nomor harus termasuk kode negara (contoh: +6281234567890).</p>
+          </div>
+          <form id="send-form" autocomplete="off">
+            <label>
+              Nomor Tujuan
+              <input id="phone-input" type="tel" name="phone" placeholder="+62812xxxx" required />
+            </label>
+            <label>
+              Pesan
+              <textarea id="message-input" name="message" rows="4" placeholder="Tuliskan pesan" required></textarea>
+            </label>
+            <button type="submit">Kirim via API</button>
+          </form>
+        </section>
+
+        <section class="card log-card">
+          <div class="card-head">
+            <h2>Catatan & Tips</h2>
+          </div>
+          <ul class="tips">
+            <li>Endpoint status: <code>GET /api/session/status</code></li>
+            <li>Ambil QR mentah: <code>GET /api/session/qr</code></li>
+            <li>Kirim pesan: <code>POST /api/messages/send</code></li>
+            <li>Reset kredensial: <code>DELETE /api/session</code></li>
+          </ul>
+          <p class="muted">
+            Gunakan Postman atau halaman ini untuk mencoba. Semua aksi di sini memakai endpoint yang sama sehingga mudah direplikasi.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js" defer></script>
+    <script src="/assets/app.js" type="module"></script>
+  </body>
+</html>
